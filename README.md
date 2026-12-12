@@ -9,7 +9,7 @@ reference tuning (A = 432 Hz and friends).
 
 1. Unzip this folder somewhere permanent.
 2. Open `chrome://extensions` (or `edge://extensions`) and turn on **Developer mode**.
-3. Click **Load unpacked** and pick the `keyshift` folder (the one with `manifest.json`).
+3. Click **Load unpacked** and pick the `keyshift-main` folder (the one with `manifest.json`).
 4. Pin the icon. Tabs that were already open need one reload.
 5. For local files (`file://`), switch on **Allow access to file URLs** in the extension's details.
 
