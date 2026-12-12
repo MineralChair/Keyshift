@@ -74,7 +74,3 @@ reference tuning (A = 432 Hz and friends).
 - Players that decode audio themselves into Web Audio buffers (some games, a few
   custom players) aren't `<audio>`/`<video>` elements and aren't affected.
 
-Not included compared with the extension it's modelled on: accounts, payments
-and "Pro" slots, the side-panel workspace, automatic chord/key detection,
-formant shifting, share links, the popup visualizer and translations
-(English only).
