@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Keyshift</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15c2.5 0 2.5-6 5-6s2.5 6 5 6 2.5-6 5-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M19 4v4m-2-2h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>Keyshift</span>
+    </div>
+    <div class="site" id="site" title=""></div>
+    <button class="icon-btn toggle-orig" id="bypassBtn" title="Hear the original (B)">
+      <svg viewBox="0 0 24 24"><path d="M12 3v8M6.3 6.8a8 8 0 1 0 11.4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <button class="icon-btn" id="settingsBtn" title="Settings">
+      <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    </button>
+  </header>
+
+  <!-- ===================================================== main view -->
+  <div id="mainView">
+    <section class="now" id="now">
+      <div class="now-title" id="nowTitle">Looking for audio…</div>
+      <div class="timeline" id="timeline">
+        <div class="track"><div class="fill" id="tlFill"></div></div>
+        <div class="loop-region" id="tlLoop" hidden></div>
+        <div class="markers" id="tlMarkers"></div>
+        <div class="handle a" id="tlA" hidden title="Drag loop start">A</div>
+        <div class="handle b" id="tlB" hidden title="Drag loop end">B</div>
+        <div class="playhead" id="tlHead"></div>
+      </div>
+      <div class="transport">
+        <span class="time" id="tCur">–:––</span>
+        <div class="tbtns">
+          <button class="icon-btn" id="backBtn" title="Skip back"><svg viewBox="0 0 24 24"><path d="M11 7 6 12l5 5M18 7l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="play" id="playBtn" title="Play / pause (Space)">
+            <svg viewBox="0 0 24 24" class="i-play"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24" class="i-pause"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>
+          </button>
+          <button class="icon-btn" id="fwdBtn" title="Skip forward"><svg viewBox="0 0 24 24"><path d="m13 7 5 5-5 5M6 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        <span class="time right" id="tDur">–:––</span>
+      </div>
+      <div class="notice" id="notice" hidden></div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="tune" class="on">Tune</button>
+      <button role="tab" data-tab="loop">Loop <i class="dot" id="loopDot" hidden></i></button>
+      <button role="tab" data-tab="fx">Effects <i class="dot" id="fxDot" hidden></i></button>
+    </nav>
+
+    <main>
+      <!-- ---------------------------------------------- TUNE -->
+      <div class="pane" data-pane="tune">
+        <div class="card">
+          <div class="card-head">
+            <span class="label">Pitch</span>
+            <span class="sub" id="intervalName">Unison</span>
+            <button class="link" id="resetPitch">Reset</button>
+          </div>
+          <div class="readout-row">
+            <button class="step" data-step="semis:-1" aria-label="Down a semitone">−</button>
+            <div class="readout"><span id="semisVal">0</span><small>st</small></div>
+            <button class="step" data-step="semis:1" aria-label="Up a semitone">+</button>
+          </div>
+          <input type="range" id="semis" class="centered" step="1">
+          <div class="fine">
+            <span class="mini-label">Fine</span>
+            <input type="range" id="cents" class="centered" min="-50" max="50" step="1">
+            <button class="chip val" id="centsVal" title="Click to reset">0¢</button>
+          </div>
+          <div class="key-shift" id="keyMap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="label">Speed</span>
+            <label class="switch-row" title="Off = varispeed: pitch follows speed like a tape machine">
+              <span>Preserve pitch</span>
+              <input type="checkbox" id="preserve" class="switch">
+            </label>
+          </div>
+          <div class="readout-row">
+            <button class="step" data-step="speed:-1" aria-label="Slower">−</button>
+            <div class="readout"><span id="speedVal">1.00</span><small>×</small></div>
+            <button class="step" data-step="speed:1" aria-label="Faster">+</button>
+          </div>
+          <input type="range" id="speed" step="0.01">
+          <div class="chips" id="speedChips"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="label">Volume</span>
+            <button class="link" id="muteBtn">Mute</button>
+          </div>
+          <div class="vol-row">
+            <input type="range" id="volume" step="0.01">
+            <span class="val-inline" id="volumeVal">100%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------------------------------------------- LOOP -->
+      <div class="pane" data-pane="loop" hidden>
+        <div class="card">
+          <div class="card-head">
+            <span class="label">A–B loop</span>
+            <label class="switch-row"><span>Loop</span><input type="checkbox" id="loopOn" class="switch"></label>
+          </div>
+          <div class="ab">
+            <div class="ab-col">
+              <button class="ab-set" id="setA"><b>A</b><span id="aVal">–</span></button>
+              <div class="nudges"><button data-nudge="a:-0.1">−0.1s</button><button data-nudge="a:0.1">+0.1s</button></div>
+            </div>
+            <div class="ab-col">
+              <button class="ab-set" id="setB"><b>B</b><span id="bVal">–</span></button>
+              <div class="nudges"><button data-nudge="b:-0.1">−0.1s</button><button data-nudge="b:0.1">+0.1s</button></div>
+            </div>
+          </div>
+          <p class="hint" id="loopHint">Play to the start of the passage and press A, then B at its end.</p>
+          <div class="row-btns">
+            <button class="btn" id="jumpA">Jump to A</button>
+            <button class="btn" id="saveClip">Save as clip</button>
+            <button class="btn ghost" id="clearLoop">Clear</button>
+          </div>
+          <div class="field-row">
+            <span>Pause before each repeat</span>
+            <div class="num"><input type="number" id="pauseSec" min="0" max="10" step="0.5"><small>s</small></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="label">Speed trainer</span>
+            <label class="switch-row"><span>On</span><input type="checkbox" id="trainerOn" class="switch"></label>
+          </div>
+          <p class="hint">Starts slow and speeds up a step after every few loops until it reaches the target.</p>
+          <div class="grid4">
+            <label>Start<div class="num"><input type="number" id="trStart" min="25" max="300" step="5"><small>%</small></div></label>
+            <label>Target<div class="num"><input type="number" id="trTarget" min="25" max="300" step="5"><small>%</small></div></label>
+            <label>Step<div class="num"><input type="number" id="trStep" min="1" max="50" step="1"><small>%</small></div></label>
+            <label>Reps<div class="num"><input type="number" id="trReps" min="1" max="20" step="1"><small>×</small></div></label>
+          </div>
+          <div class="trainer-status" id="trainerStatus" hidden></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="label">Markers</span>
+            <button class="link" id="addMarker">+ Add at playhead</button>
+          </div>
+          <ul class="list" id="markerList"></ul>
+          <p class="hint empty" id="markerEmpty">Drop markers on sections (verse, solo…) and jump back with keys 1–9.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><span class="label">Clips</span></div>
+          <ul class="list" id="clipList"></ul>
+          <p class="hint empty" id="clipEmpty">Saved loops appear here. Click one to loop it.</p>
+        </div>
+      </div>
+
+      <!-- ---------------------------------------------- EFFECTS -->
+      <div class="pane" data-pane="fx" hidden>
+        <div class="card">
+          <div class="card-head">
+            <span class="label">Equalizer</span>
+            <select id="eqPreset"></select>
+            <input type="checkbox" id="eqOn" class="switch" title="Enable equalizer">
+          </div>
+          <div class="eq" id="eqBands"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="label">Vocal reducer</span>
+            <input type="checkbox" id="vocalOn" class="switch" title="Enable vocal reducer">
+          </div>
+          <div class="sl"><span>Intensity</span><input type="range" id="vAmount" min="0" max="1" step="0.01"><b id="vAmountVal"></b></div>
+          <div class="sl"><span>Low</span><input type="range" id="vLow" min="0" max="1" step="0.001"><b id="vLowVal"></b></div>
+          <div class="sl"><span>High</span><input type="range" id="vHigh" min="0" max="1" step="0.001"><b id="vHighVal"></b></div>
+          <p class="hint">Removes what's panned dead centre (usually the lead vocal) between Low and High. Works on stereo recordings.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="label">Reverb</span>
+            <input type="checkbox" id="reverbOn" class="switch" title="Enable reverb">
+          </div>
+          <div class="sl"><span>Mix</span><input type="range" id="rMix" min="0" max="1" step="0.01"><b id="rMixVal"></b></div>
+          <div class="sl"><span>Size</span><input type="range" id="rSize" min="0" max="1" step="0.01"><b id="rSizeVal"></b></div>
+          <div class="sl"><span>Damping</span><input type="range" id="rDamp" min="0" max="1" step="0.01"><b id="rDampVal"></b></div>
+          <div class="sl"><span>Pre-delay</span><input type="range" id="rPre" min="0" max="200" step="1"><b id="rPreVal"></b></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="label">Reference tuning</span>
+            <button class="link" id="resetTuning">Reset</button>
+          </div>
+          <div class="tuning">
+            <label>Recording is tuned to
+              <div class="num wide"><span>A4 =</span><input type="number" id="tuneTrack" min="380" max="480" step="0.1"><small>Hz</small></div>
+              <select id="tuneTrackPreset"></select>
+            </label>
+            <label>Play it back at
+              <div class="num wide"><span>A4 =</span><input type="number" id="tuneInst" min="380" max="480" step="0.1"><small>Hz</small></div>
+              <select id="tuneInstPreset"></select>
+            </label>
+          </div>
+          <p class="hint" id="tuneHint"></p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================== settings view -->
+  <div id="settingsView" hidden>
+    <div class="sub-head"><button class="icon-btn" id="closeSettings" title="Back"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span>Settings</span></div>
+    <main class="settings">
+      <div class="card">
+        <div class="set">
+          <div><b>Remember changes</b><p>Restore pitch, speed, volume and effects next time you visit.</p></div>
+          <div class="seg" data-pref="remember"><button data-v="off">Off</button><button data-v="site">Per site</button><button data-v="page">Per page</button></div>
+        </div>
+        <div class="set">
+          <div><b>Pitch quality</b><p id="qualityHint">Higher quality sounds smoother but adds a little delay.</p></div>
+          <div class="seg" data-pref="quality"><button data-v="low">Low</button><button data-v="med">Med</button><button data-v="high">High</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="set"><div><b>Pitch range</b></div><div class="seg" data-pref="pitchRange" data-num><button data-v="12">±12</button><button data-v="24">±24</button><button data-v="36">±36</button><button data-v="48">±48</button></div></div>
+        <div class="set"><div><b>Speed range</b></div><div class="seg" data-pref="speedMax" data-num><button data-v="3">3×</button><button data-v="4">4×</button><button data-v="8">8×</button></div></div>
+        <div class="set"><div><b>Volume range</b></div><div class="seg" data-pref="volumeMax" data-num><button data-v="3">300%</button><button data-v="6">600%</button></div></div>
+        <div class="set"><div><b>Speed step</b></div><div class="seg" data-pref="speedStep" data-num><button data-v="0.01">1%</button><button data-v="0.05">5%</button><button data-v="0.1">10%</button></div></div>
+        <div class="set"><div><b>Fine-tune display</b></div><div class="seg" data-pref="centsDisplay"><button data-v="cents">Cents</button><button data-v="hz">A4 Hz</button></div></div>
+        <div class="set"><div><b>Skip interval</b></div><div class="num"><input type="number" id="skipSec" min="1" max="60" step="1"><small>s</small></div></div>
+        <div class="set"><div><b>Toolbar badge</b><p>Show the current pitch or speed on the icon.</p></div><input type="checkbox" class="switch" data-pref-bool="badge"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="label">Keyboard shortcuts</span><button class="link" id="resetShortcuts">Reset</button></div>
+        <div class="set"><div><b>On the page</b><p>Work while media plays, never while you're typing.</p></div><input type="checkbox" class="switch" data-pref-bool="pageShortcuts"></div>
+        <div class="set"><div><b>In this popup</b></div><input type="checkbox" class="switch" data-pref-bool="popupShortcuts"></div>
+        <div class="sc-head"><span></span><span>Page</span><span>Popup</span></div>
+        <div id="shortcutList"></div>
+        <p class="hint">Click a key to change it, then press the new combination (Esc cancels, Backspace clears). Page shortcuts need Alt or Shift. Open-popup shortcut: <a href="#" id="chromeShortcuts">chrome://extensions/shortcuts</a>.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="label">Saved</span><button class="link danger" id="clearHistory">Clear all</button></div>
+        <ul class="list" id="historyList"></ul>
+        <p class="hint empty" id="historyEmpty">Sites and songs you adjust are remembered here.</p>
+      </div>
+
+      <div class="card">
+        <div class="set"><div><b>Reset all settings</b><p>Restores defaults. Saved songs are kept.</p></div><button class="btn ghost danger" id="resetPrefs">Reset</button></div>
+        <p class="hint about" id="about"></p>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================== unsupported -->
+  <div id="blockedView" hidden>
+    <div class="blocked">
+      <svg viewBox="0 0 24 24"><path d="M4 15c2.5 0 2.5-6 5-6s2.5 6 5 6 2.5-6 5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <b id="blockedTitle">Keyshift can't run on this page</b>
+      <p id="blockedText">Browser pages and the extension store are off limits. Open a site with music or video.</p>
+      <button class="btn" id="reloadBtn" hidden>Reload this tab</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
